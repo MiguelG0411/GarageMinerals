@@ -184,5 +184,26 @@
   "title": "Acta de fiscalización · 10 sep 2026",
   "period": "2026-09-10c",
   "info": "Evelyn Fribla · 2 hallazgos con plazo · Descargos dentro de 5 días hábiles"
+ },
+ {
+  "folder": "e700",
+  "file": "E700_Garage_Minerals_1T_2026.pdf",
+  "title": "1er trimestre 2026",
+  "period": "2026-03",
+  "info": "Ene–Mar · Activo · 300 t depositadas (pruebas metalúrgicas) · Capacidad remanente 35.317 m³"
+ },
+ {
+  "folder": "e700",
+  "file": "E700_Garage_Minerals_2T_2026.pdf",
+  "title": "2do trimestre 2026",
+  "period": "2026-06",
+  "info": "Abr–Jun · Inactivo, sin depositación · Capacidad remanente 35.317 m³"
+ },
+ {
+  "folder": "e700",
+  "file": "E700_Garage_Minerals_3T_2026.pdf",
+  "title": "3er trimestre 2026",
+  "period": "2026-09",
+  "info": "Jul–Sep · Inactivo, sin depositación · Capacidad remanente 35.317 m³"
  }
 ]

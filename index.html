@@ -270,6 +270,7 @@ const TODAYS=(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMon
 const dd=s=>Math.round((Date.parse(s+'T12:00:00')-Date.parse(TODAYS+'T12:00:00'))/864e5);
 const fd=s=>{const[y,m,d]=s.split('-');return d+'/'+m+'/'+y};
 function pstatus(it){
+  if(it.hecho)return{c:'ok',t:it.hecho};
   if(PDONE[it.id])return{c:'ok',t:'Hecho'};
   if(!it.plazo)return{c:'sin',t:'Sin plazo'};
   const n=dd(it.plazo);
@@ -282,20 +283,20 @@ function pitems(){return PEND?PEND.secciones.flatMap(s=>s.items):[]}
 function pendSummary(){
   const it=pitems();if(!it.length){$('#pendBtn').hidden=true;return}
   $('#pendBtn').hidden=false;
-  const open=it.filter(x=>!PDONE[x.id]),venc=open.filter(x=>x.plazo&&dd(x.plazo)<=0).length,prox=open.filter(x=>x.plazo&&dd(x.plazo)>0&&dd(x.plazo)<=7).length;
+  const open=it.filter(x=>!PDONE[x.id]&&!x.hecho),venc=open.filter(x=>x.plazo&&dd(x.plazo)<=0).length,prox=open.filter(x=>x.plazo&&dd(x.plazo)>0&&dd(x.plazo)<=7).length;
   $('#pendSub').textContent=open.length+' pendientes'+(venc?' · '+venc+' vencidos o vencen hoy':'')+(prox?' · '+prox+' por vencer':'');
 }
 function showPend(){cur=null;$('#home').hidden=true;$('#folder').hidden=true;$('#pend').hidden=false;$('#back').hidden=false;$('#logo').hidden=true;
   $('#title').innerHTML='Pendientes<small>Trabajos y plazos con SERNAGEOMIN</small>';renderPend();window.scrollTo(0,0)}
 function renderPend(){
   if(!PEND){$('#pendBody').innerHTML='<div class="empty">No se pudo cargar el resumen.</div>';return}
-  $('#pendBody').innerHTML=PEND.secciones.map(s=>`<div class="psec"><h2>${esc(s.titulo)}</h2><small>${esc(s.sub||'')}</small></div>`+s.items.map(it=>{const st=pstatus(it),done=!!PDONE[it.id];
-    return `<div class="pitem${done?' done':''}"><div class="ph"><input type="checkbox" data-p="${it.id}" ${done?'checked':''} aria-label="Marcar como hecho"><span class="pt">${esc(it.titulo)}</span><span class="chip ${st.c}">${esc(st.t)}</span></div>
+  $('#pendBody').innerHTML=PEND.secciones.map(s=>`<div class="psec"><h2>${esc(s.titulo)}</h2><small>${esc(s.sub||'')}</small></div>`+s.items.map(it=>{const st=pstatus(it),done=!!(PDONE[it.id]||it.hecho);
+    return `<div class="pitem${done?' done':''}"><div class="ph"><input type="checkbox" data-p="${it.id}" ${done?'checked':''}${it.hecho?' disabled':''} aria-label="Marcar como hecho"><span class="pt">${esc(it.titulo)}</span><span class="chip ${st.c}">${esc(st.t)}</span></div>
     <p class="pd">${esc(it.detalle)}</p>
     ${it.tareas?`<ul class="ptasks">${it.tareas.map((t,i)=>{const k=it.id+'.'+i,dn=!!PDONE[k];return `<li class="${dn?'done':''}"><input type="checkbox" data-p="${k}" ${dn?'checked':''}><span>${esc(t)}</span></li>`}).join('')}</ul>`:''}
     ${it.fuente?`<button class="psrc" data-src="${it.id}">📄 Ver documento${it.fuente.pag?' (pág. '+it.fuente.pag+')':''}</button>`:''}</div>`}).join('')).join('');
-  const it=pitems(),n=it.filter(x=>PDONE[x.id]).length;
-  $('#pendNote').textContent=`${n} de ${it.length} marcados como hechos en este teléfono. Resumen preparado a partir de los documentos de la app, actualizado al ${fd(PEND.actualizado)}. Revisa siempre el documento original.`;
+  const it=pitems(),n=it.filter(x=>PDONE[x.id]||x.hecho).length;
+  $('#pendNote').textContent=`${n} de ${it.length} marcados como hechos. Resumen preparado a partir de los documentos de la app, actualizado al ${fd(PEND.actualizado)}. Revisa siempre el documento original.`;
 }
 $('#pendBtn').onclick=showPend;
 $('#pendBody').addEventListener('change',e=>{const c=e.target.closest('[data-p]');if(!c)return;
@@ -308,7 +309,7 @@ $('#pendBody').addEventListener('click',e=>{const b=e.target.closest('[data-src]
   cur=f.folder;openDoc({...d,pag:f.pag})});
 $('#pShare').onclick=async()=>{
   const lines=['PENDIENTES CON SERNAGEOMIN – Planta Diego de Almagro',`(actualizado al ${fd(PEND.actualizado)})`,''];
-  PEND.secciones.forEach(s=>{lines.push('▶ '+s.titulo.toUpperCase());s.items.forEach(it=>{const st=pstatus(it);lines.push(`${PDONE[it.id]?'✅':'⬜'} ${it.titulo} [${st.t}]`);(it.tareas||[]).forEach((t,i)=>lines.push(`   ${PDONE[it.id+'.'+i]?'✅':'▫️'} ${t}`))});lines.push('')});
+  PEND.secciones.forEach(s=>{lines.push('▶ '+s.titulo.toUpperCase());s.items.forEach(it=>{const st=pstatus(it);lines.push(`${PDONE[it.id]||it.hecho?'✅':'⬜'} ${it.titulo} [${st.t}]`);(it.tareas||[]).forEach((t,i)=>lines.push(`   ${PDONE[it.id+'.'+i]?'✅':'▫️'} ${t}`))});lines.push('')});
   const text=lines.join('\n');
   try{if(navigator.share){await navigator.share({title:'Pendientes SERNAGEOMIN',text});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(text);toast('Resumen copiado')}catch(e){toast('No se pudo compartir')}};
